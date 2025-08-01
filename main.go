@@ -17,6 +17,25 @@ var (
 	ignoreNormal = flag.Bool("ignore-normal", false, "ignore events of type 'Normal' to reduce noise")
 )
 
+func renameJSONField(jsonStr string, oldKey, newKey string) (string, error) {
+    var data map[string]interface{}
+    
+    // Unmarshal JSON into map
+    if err := json.Unmarshal([]byte(jsonStr), &data); err != nil {
+        return "", err
+    }
+    
+    // Rename field
+    if value, exists := data[oldKey]; exists {
+        data[newKey] = value
+        delete(data, oldKey)
+    }
+    
+    // Marshal back to JSON
+    result, err := json.Marshal(data)
+    return string(result), err
+}
+
 func main() {
 	flag.Parse()
 
@@ -62,7 +81,8 @@ func main() {
 					return
 				}
 				j, _ := json.Marshal(obj)
-				loggerEvent.Printf("%s\n", string(j))
+				renamed, _ := renameJSONField(string(j), "message", "msg")
+				loggerEvent.Printf("%s\n", renamed)
 			},
 		},
 	)
